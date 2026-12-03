@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16324f">
+<title>Pharmacology Card Sort</title>
+<style>
+:root{
+  --ink:#25180f; --paper:#f7f3ed; --white:#fffefa; --yellow:#ffd84d;
+  --pink:#f27bd4; --pink2:#f8a0df; --blue:#9bb4ee; --teal:#4bd5c5;
+  --green:#bce8c8; --red:#f5aaa0; --gold:#f7d77b; --line:#34271d;
+  --muted:#76695f; --shadow:3px 4px 0 var(--ink);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.45 "Trebuchet MS",Arial,sans-serif}
+header{background:transparent;color:var(--ink);padding:20px 0 12px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 26px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;font-size:1.45rem;font-weight:900;letter-spacing:-.04em}
+.brand-mark{width:46px;height:46px;border:2px solid var(--ink);border-radius:50%;background:var(--yellow);display:grid;place-items:center;box-shadow:2px 2px 0 var(--ink);font-size:1.3rem}
+.header-tabs{display:flex;align-items:center;border:2px solid var(--ink);border-radius:999px;background:var(--white);padding:4px;box-shadow:2px 2px 0 var(--ink)}
+.header-tabs span{padding:9px 17px;border-radius:999px;font-weight:800;font-size:.92rem}
+.header-tabs .active{background:var(--yellow);border:1px solid var(--ink)}
+h1{font-size:clamp(1.6rem,3vw,2.15rem);line-height:1.1;margin:0}
+header p{margin:5px 0 0;color:var(--muted);font-size:.92rem}
+main{padding:22px 0 48px}
+.layout{display:grid;grid-template-columns:minmax(0,3.35fr) minmax(190px,.72fr);gap:18px;align-items:stretch}
+.panel{background:var(--white);border:2px solid var(--ink);border-radius:19px;box-shadow:var(--shadow);overflow:hidden}
+.panel-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:18px 20px;border-bottom:1.5px solid var(--ink)}
+.toolbar-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+label{display:block;font-size:.87rem;font-weight:800;margin-bottom:5px}
+select,button{font:inherit;color:var(--ink)}
+select{min-width:190px;padding:10px 38px 10px 14px;border:1.8px solid var(--ink);border-radius:999px;background:#fffefa;font-weight:750;box-shadow:1px 2px 0 rgba(37,24,15,.12)}
+button{border:2px solid var(--ink);border-radius:999px;padding:10px 17px;font-weight:850;cursor:pointer;background:var(--white);box-shadow:2px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+button:hover{transform:translate(-1px,-1px);box-shadow:3px 4px 0 var(--ink)}
+button:active{transform:translate(1px,2px);box-shadow:0 0 0 var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.primary{background:var(--yellow)}
+.secondary{background:var(--white)}
+.challenge{padding:18px 22px 6px;display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}
+.eyebrow{font-size:.76rem;letter-spacing:.11em;text-transform:uppercase;font-weight:900;color:var(--muted)}
+.challenge h2{font-size:clamp(1.3rem,2.5vw,1.8rem);margin:3px 0 0;letter-spacing:-.035em}
+.count{background:var(--blue);border:1.5px solid var(--ink);border-radius:999px;padding:7px 12px;font-size:.82rem;font-weight:900}
+.instructions{padding:0 22px;margin:7px 0 16px;color:var(--muted);font-size:.91rem}
+.cards{padding:0 20px 22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:13px}
+.card{background:var(--pink);border:2px solid var(--ink);border-radius:14px;min-height:112px;padding:18px 12px;text-align:center;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.02rem;letter-spacing:-.025em;cursor:pointer;user-select:none;position:relative;box-shadow:2px 3px 0 var(--ink);transition:transform .13s,box-shadow .13s,background .13s}
+.card:nth-child(4n+2){background:var(--pink2)}
+.card:nth-child(4n+3){background:#f6c5e9}
+.card:nth-child(4n){background:#f8d4ec}
+.card:hover{transform:translate(-1px,-2px);box-shadow:4px 5px 0 var(--ink)}
+.card.selected{background:var(--yellow);outline:3px solid var(--ink);outline-offset:1px;transform:translateY(-2px)}
+.card.selected:after{content:"✓";position:absolute;top:6px;right:9px;font-size:1rem;font-weight:1000}
+.card.correct{background:var(--green);color:#17482b;cursor:default}
+.card.incorrect{background:var(--red);color:#75291f;cursor:default}
+.card.missed{background:var(--gold);color:#60450b;cursor:default}
+.dropzone{margin:0 20px 18px;border:2px dashed #9a8b7c;border-radius:15px;min-height:112px;padding:14px;background:#fcf9f4;display:flex;flex-direction:column;gap:10px}
+.dropzone.over{border-color:var(--ink);background:#fff5c9}
+.dropzone p{margin:0;color:var(--muted);font-size:.88rem}
+.selected-list{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:var(--yellow);border:1.5px solid var(--ink);color:var(--ink);padding:7px 11px;border-radius:9px;font-size:.83rem;font-weight:850;box-shadow:1px 2px 0 var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;padding:0 20px 20px}
+.feedback{margin:0 20px 20px;border:2px solid var(--ink);border-radius:13px;padding:14px 16px;display:none;box-shadow:2px 3px 0 var(--ink)}
+.feedback.show{display:block}
+.feedback.success{background:var(--green);color:#17482b}
+.feedback.review{background:#fff0bd;color:#60450b}
+.feedback h3{margin:0 0 5px;font-size:1.05rem}
+.feedback p{margin:3px 0;font-size:.9rem}
+.side-panel{padding:16px;display:flex;flex-direction:column;gap:11px}
+.side-panel h2{font-size:1.12rem;margin:0;letter-spacing:-.03em}
+.stat{border:1.6px solid var(--ink);border-radius:11px;display:grid;grid-template-columns:1fr 46px;overflow:hidden;box-shadow:1px 2px 0 var(--ink);min-height:70px}
+.stat-copy{padding:9px 11px;display:flex;flex-direction:column;justify-content:space-between}
+.stat-label{font-size:.76rem;font-weight:800}
+.stat-value{font-size:1.65rem;font-weight:1000;line-height:1}
+.stat-icon{display:grid;place-items:center;border-left:1.6px solid var(--ink);font-size:1.2rem}
+.stat:nth-of-type(2) .stat-icon{background:var(--blue)}
+.stat:nth-of-type(3) .stat-icon{background:var(--teal)}
+.stat:nth-of-type(4) .stat-icon{background:var(--pink)}
+.side-help{background:#fff6d7;border:1.3px solid var(--ink);border-radius:10px;padding:10px 11px;font-size:.75rem;line-height:1.4}
+.side-help strong{display:block;margin-bottom:3px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.78rem;padding:0 20px 18px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid var(--ink);margin-right:5px}
+.dot.blue{background:var(--yellow)}.dot.green{background:var(--green)}.dot.red{background:var(--red)}.dot.gold{background:var(--gold)}
+.footer-note{font-size:.78rem;color:var(--muted);margin:18px 0 0;text-align:center}
+@media(max-width:1050px){.layout{grid-template-columns:minmax(0,2.5fr) minmax(175px,.8fr)}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.side-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.side-panel h2,.side-help{grid-column:1/-1}}
+@media(max-width:600px){.wrap{padding:0 14px}.topbar{align-items:flex-start}.brand{font-size:1.2rem}.brand-mark{width:40px;height:40px}.header-tabs span{padding:8px 10px;font-size:.8rem}.side-panel{grid-template-columns:1fr 1fr;padding:16px}.stat{grid-template-columns:1fr 54px}.stat-value{font-size:1.8rem}.cards{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 13px 17px;gap:10px}.card{min-height:94px;font-size:.94rem}.panel-toolbar{padding:14px}.challenge{padding:16px 15px 5px}.instructions{padding:0 15px}.dropzone{margin:0 13px 15px}.actions{padding:0 13px 16px}.feedback{margin:0 13px 16px}.legend{padding:0 13px 15px}}
+
+.card.optional{background:#e9e1f5!important;color:#44305f!important;border-color:#5c4778!important}.card.optional::before{content:"OPTIONAL";background:#f7f1ff;color:#44305f;border-color:#5c4778}
+/* V3: larger flashcards, fewer cards per row, and unmistakable answer states */
+.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:0 22px 24px}
+.card{min-height:176px;padding:34px 16px 20px;font-size:1.18rem;border-width:2.5px;box-shadow:3px 4px 0 var(--ink)}
+.card::before{position:absolute;top:9px;left:10px;font-size:.62rem;letter-spacing:.08em;font-weight:1000;padding:3px 7px;border:1.3px solid var(--ink);border-radius:5px;background:var(--white);color:var(--ink)}
+.card.selected{background:var(--yellow);outline:3px solid var(--ink);outline-offset:1px}
+.card.selected::before{content:"SELECTED";background:var(--yellow)}
+.card.correct{background:#aee7bd!important;color:#123e25!important;border-color:#17482b!important}
+.card.correct::before{content:"✓ CORRECT";background:#e9fff0;color:#123e25;border-color:#17482b}
+.card.incorrect{background:#f3a39a!important;color:#6f2018!important;border-color:#8d2c22!important}
+.card.incorrect::before{content:"✕ INCORRECT";background:#fff0ed;color:#6f2018;border-color:#8d2c22}
+.card.missed{background:#f6d77d!important;color:#614609!important;border-color:#8b650d!important}
+.card.missed::before{content:"! MISSED";background:#fff8df;color:#614609;border-color:#8b650d}
+.feedback{margin:0 20px 16px;padding:16px 18px;border-width:2.5px;font-size:.98rem}
+.feedback.show{display:block}
+.feedback.success{background:#c8f0d2;color:#123e25;border-color:#17482b}
+.feedback.review{background:#fff0bd;color:#614609;border-color:#8b650d}
+.feedback h3{font-size:1.12rem}
+.feedback p{font-size:.94rem}
+.challenge{padding-bottom:10px}
+.instructions{margin-bottom:13px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 13px 17px}.card{min-height:140px;font-size:1rem;padding:30px 10px 14px}.feedback{margin:0 13px 14px}}
+@media(max-width:390px){.cards{grid-template-columns:1fr}.card{min-height:105px}}
+
+
+/* V5: restrained palette — neutral cards, color reserved for interaction states */
+:root{
+  --ink:#2b2119;
+  --paper:#f7f4ee;
+  --white:#fffdf9;
+  --yellow:#f5cf58;
+  --pink:#f4dce9;
+  --pink2:#f4dce9;
+  --blue:#e9e3d9;
+  --teal:#e9e3d9;
+  --green:#a8dfb5;
+  --red:#ef9990;
+  --gold:#f1cf70;
+}
+.card,
+.card:nth-child(4n+2),
+.card:nth-child(4n+3),
+.card:nth-child(4n){
+  background:#fffaf3;
+  color:var(--ink);
+  border-color:#4a3b30;
+}
+.card:hover{
+  background:#fff2d0;
+  border-color:var(--ink);
+}
+.card.selected{
+  background:#f8d65f!important;
+  color:#30230d!important;
+  border-color:#30230d!important;
+}
+.card.selected::before{
+  background:#fff1b7;
+  color:#30230d;
+  border-color:#30230d;
+}
+.card.correct{
+  background:#a8dfb5!important;
+  color:#123d23!important;
+  border:3px solid #176334!important;
+  box-shadow:0 0 0 3px #d8f2df, 3px 4px 0 #176334!important;
+}
+.card.correct::before{
+  background:#eaffef;
+  color:#14552d;
+  border-color:#176334;
+}
+.card.incorrect{
+  background:#ef9990!important;
+  color:#651b15!important;
+  border:3px solid #9b2e25!important;
+  box-shadow:0 0 0 3px #f9d8d4, 3px 4px 0 #9b2e25!important;
+}
+.card.incorrect::before{
+  background:#fff0ee;
+  color:#7c211a;
+  border-color:#9b2e25;
+}
+.card.missed{
+  background:#f1cf70!important;
+  color:#563c08!important;
+  border:3px solid #98700d!important;
+  box-shadow:0 0 0 3px #faedc8, 3px 4px 0 #98700d!important;
+}
+.card.missed::before{
+  background:#fff8df;
+  color:#684b08;
+  border-color:#98700d;
+}
+.card.optional{
+  background:#e9e3d9!important;
+  color:#51483e!important;
+  border-color:#776c60!important;
+}
+.card.optional::before{
+  background:#fffdf9;
+  color:#51483e;
+  border-color:#776c60;
+}
+.stat:nth-of-type(2) .stat-icon,
+.stat:nth-of-type(3) .stat-icon,
+.stat:nth-of-type(4) .stat-icon{
+  background:#eee8de;
+}
+.count{background:#f5eddf;color:var(--ink);border-color:#b8a995}
+.feedback.success{
+  background:#d8f2df;
+  color:#123d23;
+  border:3px solid #176334;
+}
+.feedback.review{
+  background:#fff0d4;
+  color:#563c08;
+  border:3px solid #98700d;
+}
+.feedback h3{font-weight:1000}
+
+
+/* Keep the main action within reach while learners work through the cards */
+.actions{
+  position:sticky;
+  top:0;
+  z-index:20;
+  background:rgba(255,253,249,.97);
+  backdrop-filter:blur(8px);
+  padding:12px 20px 14px;
+  margin:0 0 12px;
+  border-top:1px solid #e7dfd4;
+  border-bottom:1px solid #d8cdbf;
+}
+.actions #checkBtn{min-width:160px}
+@media(max-width:600px){
+  .actions{padding:10px 13px 12px;gap:8px}
+  .actions button{padding:9px 12px;font-size:.88rem}
+  .actions #checkBtn{flex:1 1 100%}
+}
+
+
+/* V8: single-purpose practice screen */
+.layout.single-column{display:block;max-width:100%}
+.layout.single-column>.panel{width:100%}
+.panel-toolbar{justify-content:flex-start}
+.toolbar-left{gap:0}
+.challenge{padding-top:17px}
+.instructions{margin-top:3px;margin-bottom:12px}
+@media(min-width:761px){
+  .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+
+.actions #resetBtn{margin-left:auto}
+@media(max-width:600px){.actions #resetBtn{margin-left:0;flex:1}}
+
+
+.header-tabs{display:flex;align-items:center;border:2px solid var(--ink);border-radius:999px;background:var(--white);padding:4px;box-shadow:2px 2px 0 var(--ink);flex-shrink:0}
+.header-tabs .mode-tab{border:0;box-shadow:none;background:transparent;border-radius:999px;padding:10px 20px;font-size:.95rem;font-weight:900;white-space:nowrap}
+.header-tabs .mode-tab:hover{transform:none;box-shadow:none;background:#f5efe5}
+.header-tabs .mode-tab.active{background:var(--yellow);border:1.5px solid var(--ink);box-shadow:1px 2px 0 var(--ink)}
+@media(max-width:600px){
+  .topbar{align-items:center;flex-wrap:wrap}
+  .header-tabs{margin-top:10px}
+  .header-tabs .mode-tab{padding:8px 15px;font-size:.86rem}
+}
+
+
+.selection-count{
+  color:var(--muted);
+  font-size:.86rem;
+  font-weight:800;
+  margin-right:auto;
+  white-space:nowrap;
+}
+@media(max-width:600px){
+  .selection-count{flex:1 1 100%;margin:0 0 2px}
+}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <div>
+      <div class="brand"><span class="brand-mark">▣</span><span>Pharmacology Card Sort</span></div>
+      <p>Identify the medications that belong to each drug category.</p>
+    </div>
+    <div class="header-tabs" role="group" aria-label="Game mode">
+      <button type="button" class="mode-tab active" id="practiceModeBtn" aria-pressed="true">Practice</button>
+      <button type="button" class="mode-tab" id="challengeModeBtn" aria-pressed="false">Challenge</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="layout single-column">
+    <section class="panel">
+      <div class="panel-toolbar">
+        <div class="toolbar-left">
+          <div>
+            <label for="category">Drug category</label>
+            <select id="category"></select>
+          </div>
+        </div>
+      </div>
+      <div class="challenge">
+        <div>
+          <h2 id="challengeTitle">Select all medications in this category</h2>
+        </div>
+      </div>
+      <p class="instructions">Select all medications that belong to the category.</p>
+      <div class="actions">
+        <span class="selection-count" id="selectionCount" aria-live="polite">0 selected</span>
+        <button class="primary" id="checkBtn" type="button">✓ Check answers</button>
+        <button class="secondary" id="clearBtn" type="button">Clear selections</button>
+        <button class="secondary" id="resetBtn" type="button">↻ Reset round</button>
+      </div>
+      <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+      <div class="cards" id="cards" aria-label="Medication cards"></div>
+    </section>
+
+  </div>
+</main>
+<script>
+/*
+  Medication labels and category assignments below are transcribed from
+  Paul's supplied "Drug Card Guide". Abbreviations and spellings are
+  intentionally preserved pending faculty confirmation.
+*/
+const categories = {
+  "Cardiovascular Drugs": ["Lisinopril", "HCTZ", "Amlodipine", "Metoprolol", "Losartan"],
+  "Anticoagulants": ["Warfarin"],
+  "Respiratory": ["Albuterol", "Montelukast", "Tiotropium", "Fluticasone"],
+  "Thyroid": ["Levothyroxine"],
+  "Diabetes": ["Metformin"],
+  "Antibiotics": ["Metro", "clinda", "macro", "tetra", "fluoro", "ceph", "Pen"],
+  "Antifungals": ["Clotrimazole", "Diflucan", "Nystatin"],
+  "Antivirals": ["Penciclovir", "Acyclovir"],
+  "Analgesics": ["Tramadol", "Hydro", "Acetaminophen", "Ibuprofen", "Aspirin"],
+  "CNS Drugs": ["Amphetamine", "Haldol", "Diazepam", "Amitriptyline", "Sertraline", "Duloxetine", "buproprion"],
+  "Anticonvulsants": ["Lamotrigine", "Levetiracetam", "Phenytoin", "Valproic Acid", "Carbamazepine"],
+  "Bisphosphonates": ["Alendronate"],
+  "GI Meds": ["Anticholinergic agents", "Omeprazole", "Famotidine", "Odansetron"],
+  "Allergy meds": ["Diphenhyrdramine", "Cetirizine"]
+};
+const categoryEl = document.getElementById("category");
+const cardsEl = document.getElementById("cards");
+const feedbackEl = document.getElementById("feedback");
+let currentCategory = Object.keys(categories)[0];
+let currentMode = "practice";
+let selected = new Set();
+let checked = false;
+let cardOrder = [];
+
+function shuffle(items){
+  const a = [...items];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function allCards(){
+  const out=[];
+  Object.entries(categories).forEach(([category, meds])=>{
+    meds.forEach((name,index)=>out.push({name,category,id:`${category}-${index}`}));
+  });
+  return out;
+}
+function initCategories(){
+  Object.keys(categories).forEach(name=>{
+    const option=document.createElement("option");option.value=name;option.textContent=name;categoryEl.appendChild(option);
+  });
+}
+function beginRound(category=currentCategory){
+  currentCategory=category;selected.clear();checked=false;feedbackEl.className="feedback";feedbackEl.innerHTML="";
+  categoryEl.value=currentCategory;
+  document.getElementById("challengeTitle").textContent=`Select all ${currentCategory}`;
+  const pool=allCards();
+  if(currentMode==="challenge"){
+    cardOrder=shuffle(pool);
+  }else{
+    const target=pool.filter(card=>card.category===currentCategory);
+    const distractors=shuffle(pool.filter(card=>card.category!==currentCategory))
+      .slice(0, Math.max(0, 12-target.length));
+    cardOrder=shuffle([...target,...distractors]);
+  }
+  render();
+}
+function render(){
+  cardsEl.innerHTML="";
+  cardOrder.forEach(card=>{
+    const el=document.createElement("div");
+    el.className="card";
+    const displayName=card.name.replace(/\b[a-z]/g,letter=>letter.toUpperCase());
+    el.textContent=displayName + (card.name === "Aspirin" ? " (optional)" : "");
+    el.tabIndex=0;
+    el.setAttribute("role","button");
+    el.setAttribute("aria-pressed",selected.has(card.id)?"true":"false");
+    if(selected.has(card.id)&&!checked)el.classList.add("selected");
+    if(checked){
+      const isCorrect=card.category===currentCategory;
+      const isSelected=selected.has(card.id);
+      const isOptionalAspirin=currentCategory==="Analgesics"&&card.name==="Aspirin";
+      if(isCorrect&&isSelected)el.classList.add("correct");
+      else if(!isCorrect&&isSelected)el.classList.add("incorrect");
+      else if(isCorrect&&!isSelected&&!isOptionalAspirin)el.classList.add("missed");
+      else if(isOptionalAspirin&&!isSelected)el.classList.add("optional");
+      el.setAttribute("aria-label", `${card.name}: ${isCorrect ? (isSelected ? "correctly selected" : "correct answer missed") : (isSelected ? "incorrect selection" : "not in this category")}`);
+    }
+    el.addEventListener("click",()=>toggle(card));
+    el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle(card);}});
+    cardsEl.appendChild(el);
+  });
+  document.getElementById("selectionCount").textContent=`${selected.size} selected`;
+  document.getElementById("checkBtn").disabled=checked||selected.size===0;
+  document.getElementById("clearBtn").disabled=checked||selected.size===0;
+}
+function toggle(card){
+  if(checked)return;
+  if(selected.has(card.id))selected.delete(card.id);else selected.add(card.id);
+  render();
+}
+document.getElementById("checkBtn").addEventListener("click",()=>{
+  if(checked||selected.size===0)return;
+  checked=true;
+  const correct=cardOrder.filter(c=>c.category===currentCategory);
+  // The supplied guide describes Aspirin as an optional fifth analgesic card.
+  const required=correct.filter(c=>!(currentCategory==="Analgesics"&&c.name==="Aspirin"));
+  const optional=correct.filter(c=>currentCategory==="Analgesics"&&c.name==="Aspirin");
+  const selectedRequired=required.filter(c=>selected.has(c.id)).length;
+  const optionalSelected=optional.some(c=>selected.has(c.id));
+  const incorrect=cardOrder.filter(c=>c.category!==currentCategory&&selected.has(c.id)).length;
+  const missed=required.length-selectedRequired;
+  const perfect=incorrect===0&&missed===0;
+  render();
+  feedbackEl.className=`feedback show ${perfect?"success":"review"}`;
+  feedbackEl.innerHTML=`<h3>${perfect?"Excellent — all required cards identified!":"Review your selections"}</h3>
+    <p><strong>${selectedRequired} of ${required.length}</strong> required medication cards selected.</p>
+    <p>${incorrect} incorrect selection${incorrect===1?"":"s"} · ${missed} required card${missed===1?"":"s"} missed.</p>
+    ${optional.length?`<p>Optional card: Aspirin ${optionalSelected?"was selected.":"was not selected."} Either choice is accepted.</p>`:""}
+    ${perfect?`<p>You identified every required medication in this category.</p>`:""}`;
+});
+document.getElementById("clearBtn").addEventListener("click",()=>{selected.clear();render();});
+document.getElementById("resetBtn").addEventListener("click",()=>beginRound(currentCategory));
+document.getElementById("practiceModeBtn").addEventListener("click",()=>{
+  if(currentMode==="practice")return;
+  currentMode="practice";
+  updateModeButtons();
+  beginRound(currentCategory);
+});
+document.getElementById("challengeModeBtn").addEventListener("click",()=>{
+  if(currentMode==="challenge")return;
+  currentMode="challenge";
+  updateModeButtons();
+  beginRound(currentCategory);
+});
+function updateModeButtons(){
+  const practice=currentMode==="practice";
+  const practiceBtn=document.getElementById("practiceModeBtn");
+  const challengeBtn=document.getElementById("challengeModeBtn");
+  practiceBtn.classList.toggle("active",practice);
+  challengeBtn.classList.toggle("active",!practice);
+  practiceBtn.setAttribute("aria-pressed",String(practice));
+  challengeBtn.setAttribute("aria-pressed",String(!practice));
+}
+categoryEl.addEventListener("change",()=>beginRound(categoryEl.value));
+initCategories();
+beginRound();
+</script>
+</body>
+</html>
