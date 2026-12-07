@@ -43,6 +43,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
 .challenge h2{font-size:clamp(1.3rem,2.5vw,1.8rem);margin:3px 0 0;letter-spacing:-.035em}
 .count{background:var(--blue);border:1.5px solid var(--ink);border-radius:999px;padding:7px 12px;font-size:.82rem;font-weight:900}
 .instructions{padding:0 22px;margin:7px 0 16px;color:var(--muted);font-size:.91rem}
+.category-count{margin:5px 0 0;font-weight:900;font-size:.92rem;color:#59451d}
 .cards{padding:0 20px 22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:13px}
 .card{background:var(--pink);border:2px solid var(--ink);border-radius:14px;min-height:112px;padding:18px 12px;text-align:center;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.02rem;letter-spacing:-.025em;cursor:pointer;user-select:none;position:relative;box-shadow:2px 3px 0 var(--ink);transition:transform .13s,box-shadow .13s,background .13s}
 .card:nth-child(4n+2){background:var(--pink2)}
@@ -297,6 +298,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
       <div class="challenge">
         <div>
           <h2 id="challengeTitle">Select all medications in this category</h2>
+          <p class="category-count" id="categoryCount" aria-live="polite"></p>
         </div>
       </div>
       <p class="instructions">Select all medications that belong to the category.</p>
@@ -314,25 +316,33 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
 </main>
 <script>
 /*
-  Medication labels and category assignments below are transcribed from
-  Paul's supplied "Drug Card Guide". Abbreviations and spellings are
-  intentionally preserved pending faculty confirmation.
+  Medication labels and category assignments are transcribed from
+  Paul's updated "better list to use.docx". Generic names and brand names
+  are retained as supplied in the source document.
 */
 const categories = {
-  "Cardiovascular Drugs": ["Lisinopril", "HCTZ", "Amlodipine", "Metoprolol", "Losartan"],
-  "Anticoagulants": ["Warfarin"],
-  "Respiratory": ["Albuterol", "Montelukast", "Tiotropium", "Fluticasone"],
-  "Thyroid": ["Levothyroxine"],
-  "Diabetes": ["Metformin"],
-  "Antibiotics": ["Metro", "clinda", "macro", "tetra", "fluoro", "ceph", "Pen"],
-  "Antifungals": ["Clotrimazole", "Diflucan", "Nystatin"],
-  "Antivirals": ["Penciclovir", "Acyclovir"],
-  "Analgesics": ["Tramadol", "Hydro", "Acetaminophen", "Ibuprofen", "Aspirin"],
-  "CNS Drugs": ["Amphetamine", "Haldol", "Diazepam", "Amitriptyline", "Sertraline", "Duloxetine", "buproprion"],
-  "Anticonvulsants": ["Lamotrigine", "Levetiracetam", "Phenytoin", "Valproic Acid", "Carbamazepine"],
-  "Bisphosphonates": ["Alendronate"],
-  "GI Meds": ["Anticholinergic agents", "Omeprazole", "Famotidine", "Odansetron"],
-  "Allergy meds": ["Diphenhyrdramine", "Cetirizine"]
+  "Antibiotics": ["Amoxicillin","Amoxicillin-Clavulanate (Augmentin)","Azithromycin","Cephalexin","Doxycycline","Clindamycin","Metronidazole","Trimethoprim-Sulfamethoxazole (Bactrim)","Ciprofloxacin","Levofloxacin"],
+  "Antivirals": ["Valacyclovir (Valtrex)","Acyclovir (Zovirax)","Famciclovir (Famvir)","Oseltamivir (Tamiflu)","Bictegravir/Emtricitabine/Tenofovir (Biktarvy)","Tenofovir (Viread)","Entecavir (Baraclude)","Dolutegravir (Tivicay)"],
+  "Antifungals": ["Fluconazole (Diflucan)","Nystatin (Mycostatin)","Clotrimazole (Mycelex Troche)","Terbinafine (Lamisil)","Miconazole (Oravig)","Itraconazole (Sporanox)","Ketoconazole (Nizoral)"],
+  "Antidepressants": ["Sertraline (Zoloft)","Escitalopram (Lexapro)","Fluoxetine (Prozac)","Duloxetine (Cymbalta)","Venlafaxine (Effexor)","Bupropion (Wellbutrin)","Trazodone","Mirtazapine","Citalopram (Celexa)","Paroxetine (Paxil)","Amitriptyline (Elavil)"],
+  "Antianxiety Medications": ["Alprazolam (Xanax)","Lorazepam (Ativan)","Diazepam (Valium)","Clonazepam (Klonopin)","Chlordiazepoxide (Librium)","Buspirone (Buspar)","Hydroxyzine (Vistaril)"],
+  "Cardiovascular Medications": ["Lisinopril (Zestril)","Losartan (Cozaar)","Benazepril (Lotensin)","Enalapril (Vasotec)","Metoprolol (Lopressor, Toprol)","Atenolol (Tenormin)","Carvedilol (Coreg)","Propanolol (Inderal)","Amlodipine (Norvasc)","Nifedipine (Procardia)","Diltiazem (Cardizem)","Verapamil (Calan)"],
+  "Diuretics": ["Hydrochlorothiazide (HCTZ)","Furosemide (Lasix)","Spironolactone (Aldactone)"],
+  "Lipid Lower Agents": ["Atorvastatin (Lipitor)","Rosuvastatin (Crestor)","Simvastatin (Zocor)","Pravastatin (Pravachol)"],
+  "Anticoagulants/Antiplatelet Agents": ["Aspirin","Clopidogrel (Plavix)","Rivaroxaban (Xarelto)","Warfarin (Coumadin)","Apixaban (Eliquis)","Digoxin (Lanoxin)"],
+  "GI Medications": ["Omeprazole (Prilosec)","Pantoprazole (Protonix)","Famotidine (Pepcid)","Polyethylene Glycol (MiraLAX)","Loperamide (Imodium)","Ondansetron (Zofran)","Prednisone","Sucralfate (Carafate)","Promethazine (Phenergan)","Senna (Senokot)","Bisacodyl (Dulcolax)"],
+  "Antiepileptic/Anticonvulsant Medications": ["Levetiracetam (Keppra)","Gabapentin (Neurontin)","Pregabalin (Lyrica)","Lamotrigine (Lamictal)","Carbamazepine (Tegretol)","Topiramate (Topamax)","Divalproex Sodium (Depakote)","Phenytoin (Dilantin)","Clonozepam (Klonopin)","Lorazepam (Ativan)","Diazepam (Valium)"],
+  "Parkinson Medications": ["Carbidopa/Levodopa (Sinemet","Pramipexole (Mirapex)","Ropinirole (Requip)","Rotigotine (Neupro)","Selegiline (Eldepryl)","Rasagiline (Azilect)"],
+  "Alzheimer's/Dementia Medications": ["Donepezil (Aricept)","Rivastigmine (Exelon)","Galantamine (Razadyne)","Mematine (Namenda)"],
+  "Multiple Sclerosis Medications": ["Interferon Beta-1a (Avonex)","Glatiramer Acetate (Copaxone)","Dimethyl Fumarate (Tecfidera)","Ocrelizumab (Ocrevus)"],
+  "ADHD Medications": ["Methylphenidate (Ritalin)","Amphetamine/Dextroamphetamine (Adderall)","LIsdexamfetamine (Vyvanse)","Dexmethylphenidate (Focalin)","Atomoxetine (Strattera)","Guanfacine (Intuniv)","Clonidine (Kapvay)"],
+  "Narcolepsy Medications": ["Modafinil (Provigil)","Armodafinil (Nuvigil)","Solriamfetol (Sunosi)"],
+  "Glucocorticoids": ["Hydrocortisone","Prednisone","Prednisolone","Methylprednisolone (Medrol)","Triamcinolone (Nasacort)","Dexamethasone (Decadron)","Betamethasone (Celestone)","Fluticasone (Flovent, Flonase)","Budesonide (Pulmicort)","Mometasone (Nasonex)"],
+  "Respiratory Medications": ["Albuterol (Ventolin, Proventil)","Levalbuterol (Xopenex)","Fluticasone (Flovent)","Budesonide (Pulmicort)","Fluticasone/Salmeterol (Advair)","Budesonide/Formoterol (Symbicort)","Montelukast (Singulair)"],
+  "Allergic Rhinitis Medications": ["Diphenhydramine (Benadryl)","Chlorpheniramine (Chlor-Trimetron)","Hydroxyzine (Vistaril)","Cetirizine (Zyrtec)","Loratadine (Claritin)","Fexofenadine (Allegra)","Levocetirizine (Xyzal)","Pseudoephedrine (Sudafed)","Oxymetazoline (Afrin)"],
+  "Diabetes Medications": ["Insulin Lispro (Humalog)","Insulin Aspart (NovoLog)","Regular Insulin (Humulin R, Novolin R)","NPH Insulin (Humulin N, Novolin N)","Insulin Glargine (Lantus)","Metformin (Glucophage)","Glipizide (Glucotrol)","Rosiglitazone (Avandia)","Sitagliptin (Januvia)","Semaglutide (Ozempic, Wegovy)","Tirzepatide (Mounjaro)","Empagliflozin (Jardiance)","Dapagliflozin (Farxiga)"],
+  "Endocrine Disorders (non-diabetes)": ["Levothyroxine (Syntroid)","Liothyronine (Cytomel)","Alendronate (Fosamax)","Risedronate (Actonel)","Ibandronate (Boniva)","Zoledronic Acid (Reclast)","Pamidronate (Aredia)","Denosumab (Prolia)","Teriparatide (Forteo)","Abaloparatide (Tymlos)","Estradiol (Estrace)","Conjugated Estrogens (Premarin)","Prempro","Activella","Fludrocortisone (Florinef)","Testosterone","Somatropin"],
+  "Antineoplastic Medications": ["Methotrexate","Cyclophosphamide","Cisplatin","Doxorubicin","Paclitaxel","Tamoxifen","Anastrozole","Letrozole","Leuprolide"]
 };
 const categoryEl = document.getElementById("category");
 const cardsEl = document.getElementById("cards");
@@ -364,13 +374,15 @@ function beginRound(category=currentCategory){
   currentCategory=category;selected.clear();checked=false;feedbackEl.className="feedback";feedbackEl.innerHTML="";
   categoryEl.value=currentCategory;
   document.getElementById("challengeTitle").textContent=`Select all ${currentCategory}`;
+  document.getElementById("categoryCount").textContent=`Find ${categories[currentCategory].length} medications`;
   const pool=allCards();
   if(currentMode==="challenge"){
     cardOrder=shuffle(pool);
   }else{
     const target=pool.filter(card=>card.category===currentCategory);
+    const distractorCount=Math.max(8, Math.ceil(target.length*0.75));
     const distractors=shuffle(pool.filter(card=>card.category!==currentCategory))
-      .slice(0, Math.max(0, 12-target.length));
+      .slice(0, distractorCount);
     cardOrder=shuffle([...target,...distractors]);
   }
   render();
@@ -389,11 +401,9 @@ function render(){
     if(checked){
       const isCorrect=card.category===currentCategory;
       const isSelected=selected.has(card.id);
-      const isOptionalAspirin=currentCategory==="Analgesics"&&card.name==="Aspirin";
       if(isCorrect&&isSelected)el.classList.add("correct");
       else if(!isCorrect&&isSelected)el.classList.add("incorrect");
-      else if(isCorrect&&!isSelected&&!isOptionalAspirin)el.classList.add("missed");
-      else if(isOptionalAspirin&&!isSelected)el.classList.add("optional");
+      else if(isCorrect&&!isSelected)el.classList.add("missed");
       el.setAttribute("aria-label", `${card.name}: ${isCorrect ? (isSelected ? "correctly selected" : "correct answer missed") : (isSelected ? "incorrect selection" : "not in this category")}`);
     }
     el.addEventListener("click",()=>toggle(card));
@@ -412,12 +422,9 @@ function toggle(card){
 document.getElementById("checkBtn").addEventListener("click",()=>{
   if(checked||selected.size===0)return;
   checked=true;
-  const correct=cardOrder.filter(c=>c.category===currentCategory);
-  // The supplied guide describes Aspirin as an optional fifth analgesic card.
-  const required=correct.filter(c=>!(currentCategory==="Analgesics"&&c.name==="Aspirin"));
-  const optional=correct.filter(c=>currentCategory==="Analgesics"&&c.name==="Aspirin");
+  const correct=categories[currentCategory].map((name,index)=>({name,category:currentCategory,id:`${currentCategory}-${index}`}));
+  const required=correct;
   const selectedRequired=required.filter(c=>selected.has(c.id)).length;
-  const optionalSelected=optional.some(c=>selected.has(c.id));
   const incorrect=cardOrder.filter(c=>c.category!==currentCategory&&selected.has(c.id)).length;
   const missed=required.length-selectedRequired;
   const perfect=incorrect===0&&missed===0;
@@ -426,7 +433,6 @@ document.getElementById("checkBtn").addEventListener("click",()=>{
   feedbackEl.innerHTML=`<h3>${perfect?"Excellent — all required cards identified!":"Review your selections"}</h3>
     <p><strong>${selectedRequired} of ${required.length}</strong> required medication cards selected.</p>
     <p>${incorrect} incorrect selection${incorrect===1?"":"s"} · ${missed} required card${missed===1?"":"s"} missed.</p>
-    ${optional.length?`<p>Optional card: Aspirin ${optionalSelected?"was selected.":"was not selected."} Either choice is accepted.</p>`:""}
     ${perfect?`<p>You identified every required medication in this category.</p>`:""}`;
 });
 document.getElementById("clearBtn").addEventListener("click",()=>{selected.clear();render();});
