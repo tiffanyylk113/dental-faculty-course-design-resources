@@ -364,9 +364,14 @@ function allCards(){
   const byName = new Map();
   Object.entries(categories).forEach(([category, meds])=>{
     meds.forEach(name=>{
-      const key=name.trim().toLocaleLowerCase();
-      if(!byName.has(key))byName.set(key,{name:name.trim(),categories:[],id:'med-'+key});
+      // Use the generic medication name as the identity. Parenthetical
+      // brand names can differ between categories (e.g., Fluticasone).
+      const displayName=name.trim();
+      const key=displayName.split(" (")[0].trim().toLocaleLowerCase();
+      if(!byName.has(key))byName.set(key,{name:displayName,categories:[],id:'med-'+key});
       const card=byName.get(key);
+      // Keep the most descriptive supplied label if brand lists differ.
+      if(displayName.length>card.name.length)card.name=displayName;
       if(!card.categories.includes(category))card.categories.push(category);
     });
   });
