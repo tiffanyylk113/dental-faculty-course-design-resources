@@ -359,11 +359,18 @@ function shuffle(items){
   return a;
 }
 function allCards(){
-  const out=[];
+  // One card per medication name across the entire guide.
+  // Keep every category association for accurate per-question scoring.
+  const byName = new Map();
   Object.entries(categories).forEach(([category, meds])=>{
-    meds.forEach((name,index)=>out.push({name,category,id:`${category}-${index}`}));
+    meds.forEach(name=>{
+      const key=name.trim().toLocaleLowerCase();
+      if(!byName.has(key))byName.set(key,{name:name.trim(),categories:[],id:'med-'+key});
+      const card=byName.get(key);
+      if(!card.categories.includes(category))card.categories.push(category);
+    });
   });
-  return out;
+  return [...byName.values()];
 }
 function initCategories(){
   Object.keys(categories).forEach(name=>{
@@ -374,14 +381,15 @@ function beginRound(category=currentCategory){
   currentCategory=category;selected.clear();checked=false;feedbackEl.className="feedback";feedbackEl.innerHTML="";
   categoryEl.value=currentCategory;
   document.getElementById("challengeTitle").textContent=`Select all ${currentCategory}`;
-  document.getElementById("categoryCount").textContent=`Find ${categories[currentCategory].length} medications`;
   const pool=allCards();
+  const target=pool.filter(card=>card.categories.includes(currentCategory));
+  document.getElementById("categoryCount").textContent=`Find ${target.length} medications`;
   if(currentMode==="challenge"){
     cardOrder=shuffle(pool);
   }else{
-    const target=pool.filter(card=>card.category===currentCategory);
+    // A target medication cannot be drawn again as a distractor via another category.
     const distractorCount=Math.max(8, Math.ceil(target.length*0.75));
-    const distractors=shuffle(pool.filter(card=>card.category!==currentCategory))
+    const distractors=shuffle(pool.filter(card=>!card.categories.includes(currentCategory)))
       .slice(0, distractorCount);
     cardOrder=shuffle([...target,...distractors]);
   }
@@ -399,7 +407,7 @@ function render(){
     el.setAttribute("aria-pressed",selected.has(card.id)?"true":"false");
     if(selected.has(card.id)&&!checked)el.classList.add("selected");
     if(checked){
-      const isCorrect=card.category===currentCategory;
+      const isCorrect=card.categories.includes(currentCategory);
       const isSelected=selected.has(card.id);
       if(isCorrect&&isSelected)el.classList.add("correct");
       else if(!isCorrect&&isSelected)el.classList.add("incorrect");
@@ -422,10 +430,9 @@ function toggle(card){
 document.getElementById("checkBtn").addEventListener("click",()=>{
   if(checked||selected.size===0)return;
   checked=true;
-  const correct=categories[currentCategory].map((name,index)=>({name,category:currentCategory,id:`${currentCategory}-${index}`}));
-  const required=correct;
+  const required=cardOrder.filter(card=>card.categories.includes(currentCategory));
   const selectedRequired=required.filter(c=>selected.has(c.id)).length;
-  const incorrect=cardOrder.filter(c=>c.category!==currentCategory&&selected.has(c.id)).length;
+  const incorrect=cardOrder.filter(c=>!c.categories.includes(currentCategory)&&selected.has(c.id)).length;
   const missed=required.length-selectedRequired;
   const perfect=incorrect===0&&missed===0;
   render();
